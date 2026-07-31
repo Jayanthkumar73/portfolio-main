@@ -9,6 +9,7 @@ import { Contact } from './components/Contact';
 import { Footer } from './components/Footer';
 import { ChatWidget } from './components/ChatWidget';
 import { BackgroundMesh } from './components/BackgroundMesh';
+import { ScrollProgress } from './components/ScrollProgress';
 
 const App: React.FC = () => {
   const [isDarkMode, setIsDarkMode] = useState(true);
@@ -25,9 +26,12 @@ const App: React.FC = () => {
   const toggleTheme = () => setIsDarkMode(prev => !prev);
 
   return (
-    <div className="relative min-h-screen w-full overflow-hidden selection:bg-neon-cyan selection:text-black">
+    <div className="relative min-h-screen w-full overflow-hidden">
       {/* Immersive Background */}
       <BackgroundMesh isDarkMode={isDarkMode} />
+
+      {/* Scroll progress indicator */}
+      <ScrollProgress />
 
       {/* Main Content */}
       <div className="relative z-10 flex flex-col min-h-screen">

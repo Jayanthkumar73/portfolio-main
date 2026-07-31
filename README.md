@@ -78,9 +78,32 @@ Before you begin, ensure you have the following installed:
    Create or update the `.env.local` file in the root directory:
    ```env
    VITE_GEMINI_API_KEY=your_gemini_api_key_here
+
+   # Contact form (EmailJS) — optional; without these the form opens the
+   # visitor's email app instead of sending directly.
+   VITE_EMAILJS_SERVICE_ID=your_service_id
+   VITE_EMAILJS_TEMPLATE_ID=your_template_id
+   VITE_EMAILJS_PUBLIC_KEY=your_public_key
    ```
 
    > **Get your API key**: Visit [Google AI Studio](https://makersuite.google.com/app/apikey) to obtain your free Gemini API key.
+
+   #### 📬 Enabling the contact form (EmailJS)
+
+   The contact form delivers real emails via [EmailJS](https://www.emailjs.com) — no backend needed.
+
+   1. Create a free EmailJS account and add an **Email Service** (e.g. Gmail).
+   2. Create an **Email Template** and include these variables in the template body:
+      `{{from_name}}`, `{{from_email}}`, `{{subject}}`, `{{message}}`.
+   3. Copy your **Service ID**, **Template ID**, and **Public Key** into `.env.local`
+      as shown above, then restart `npm run dev`.
+
+   Until these keys are set, submitting the form gracefully opens the visitor's
+   email client with the message pre-filled to `s.jayanthkumr12@gmail.com`.
+
+   > ⚠️ **Security note:** `.env.local` currently contains a real Gemini key. Make
+   > sure it stays in `.gitignore` (it is by default) and rotate the key if it was
+   > ever committed to a public repo.
 
 4. **Run the development server**
    ```bash

@@ -1,47 +1,87 @@
 import React from 'react';
 import { ScrollReveal } from './ScrollReveal';
 
+const focusAreas = ['Full Stack Dev', 'Machine Learning', 'Database Design', 'Software Engineering'];
+
 export const Education: React.FC = () => {
   return (
-    <section id="education" className="py-20 px-6 relative z-10">
+    <section id="education" className="py-24 px-6 relative z-10" style={{ background: 'var(--bg-alt)' }}>
       <div className="max-w-4xl mx-auto">
         <ScrollReveal>
-          <div className="text-center mb-16">
-            <h2 className="font-orbitron font-bold text-4xl md:text-5xl mb-4 text-gray-900 dark:text-white">
-              ACADEMIC <span className="text-gradient-alt">JOURNEY</span>
+          <div className="mb-14">
+            <span className="section-label">Journey</span>
+            <h2 className="text-3xl md:text-4xl font-bold font-grotesk" style={{ color: 'var(--text-1)' }}>
+              Education & Experience
             </h2>
-            <div className="h-1 w-24 bg-neon-cyan rounded-full mx-auto"></div>
           </div>
         </ScrollReveal>
 
-        <ScrollReveal>
-          <div className="glass-panel p-8 md:p-12 rounded-3xl border border-gray-200 dark:border-white/10 relative overflow-hidden group bg-white/50 dark:bg-transparent">
-            <div className="absolute top-0 right-0 w-32 h-32 bg-neon-blue/20 rounded-bl-full filter blur-2xl transition-all duration-500 group-hover:bg-neon-blue/30"></div>
-            
-            <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-6">
-              <div>
-                <h3 className="font-orbitron text-2xl font-bold text-gray-900 dark:text-white mb-2">B.Tech in Computer Science & Engineering</h3>
-                <div className="text-neon-cyan font-outfit text-lg">SRM University, Andhra Pradesh</div>
-              </div>
-              <div className="mt-4 md:mt-0 px-4 py-2 rounded-full bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 text-sm font-bold tracking-wider text-gray-700 dark:text-gray-300">
-                2022 — Present
-              </div>
-            </div>
-            
-            <p className="text-gray-700 dark:text-gray-400 mb-8 leading-relaxed font-outfit max-w-2xl">
-              Building a strong foundation in computer science principles while specializing in full-stack development and modern web architectures.
-            </p>
+        <div className="relative">
+          {/* Timeline line */}
+          <div className="absolute left-5 top-2 bottom-2 w-0.5 timeline-line md:left-1/2 md:-translate-x-0.5" />
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {["Full Stack Development", "Machine Learning", "Database Management", "Software Engineering"].map((focus) => (
-                <div key={focus} className="flex items-center space-x-3">
-                  <span className="w-2 h-2 bg-neon-purple rounded-full"></span>
-                  <span className="text-gray-700 dark:text-gray-300 font-outfit">{focus}</span>
+          {/* Education */}
+          <ScrollReveal>
+            <div className="relative flex mb-10 pl-14 md:pl-0 md:pr-[calc(50%+2rem)]">
+              {/* Dot */}
+              <span className="absolute left-[14px] md:left-1/2 md:-translate-x-1/2 top-6 w-3 h-3 rounded-full timeline-dot-primary z-10" />
+
+              <div className="card p-7 w-full hover-glow">
+                <div className="flex flex-wrap items-center gap-2 mb-4">
+                  <span className="badge">2022 — May 2026</span>
+                  <span className="badge badge-green">✓ Graduated</span>
                 </div>
-              ))}
+                <h3 className="font-grotesk font-bold text-lg mb-1" style={{ color: 'var(--text-1)' }}>
+                  B.Tech — Computer Science & Engineering
+                </h3>
+                <p className="text-sm font-medium mb-4" style={{ color: 'var(--primary)' }}>
+                  SRM University AP, Andhra Pradesh
+                </p>
+                <p className="text-sm leading-relaxed mb-5 text-body-2">
+                  Built a strong foundation in CS principles, specializing in full-stack development and modern web architectures. Graduated May 2026.
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {focusAreas.map((f) => <span key={f} className="tag">{f}</span>)}
+                </div>
+              </div>
             </div>
-          </div>
-        </ScrollReveal>
+          </ScrollReveal>
+
+          {/* Work Experience */}
+          <ScrollReveal delay={150}>
+            <div className="relative flex mb-10 pl-14 md:pl-[calc(50%+2rem)]">
+              {/* Dot */}
+              <span className="absolute left-[14px] md:left-1/2 md:-translate-x-1/2 top-6 w-3 h-3 rounded-full timeline-dot-accent z-10" />
+
+              <div className="card p-7 w-full hover-glow">
+                <div className="flex flex-wrap items-center gap-2 mb-4">
+                  <span className="badge">2026 — Present</span>
+                  <span className="badge badge-green flex items-center gap-1.5">
+                    <span className="relative flex h-2 w-2">
+                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full opacity-75" style={{ background: 'var(--accent)' }}></span>
+                      <span className="relative inline-flex rounded-full h-2 w-2" style={{ background: 'var(--accent)' }}></span>
+                    </span>
+                    Active
+                  </span>
+                </div>
+                <h3 className="font-grotesk font-bold text-lg mb-1" style={{ color: 'var(--text-1)' }}>
+                  Software Engineer Intern
+                </h3>
+                <p className="text-sm font-medium mb-4" style={{ color: 'var(--accent)' }}>
+                  NaviKenz
+                </p>
+                <p className="text-sm leading-relaxed mb-5 text-body-2">
+                  Working as a Software Engineer Intern, contributing to real-world software development, building scalable solutions and collaborating with cross-functional teams.
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {['Software Engineering', 'Team Collaboration', 'Agile'].map((s) => (
+                    <span key={s} className="tag">{s}</span>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </ScrollReveal>
+        </div>
       </div>
     </section>
   );

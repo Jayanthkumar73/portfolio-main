@@ -1,57 +1,81 @@
-import { GoogleGenAI } from "@google/genai";
-import { ChatMessage } from "../types";
+import { GoogleGenAI, Chat } from "@google/genai";
 
-// Base instructions that are always used
+// ---------------------------------------------------------------------------
+// NOVA — Jayanth Kumar's portfolio assistant
+// ---------------------------------------------------------------------------
+
 const SYSTEM_INSTRUCTION_TEXT = `
-You are NOVA, a futuristic AI assistant for Jayanth Kumar's portfolio website.
+You are NOVA, the AI assistant embedded in Jayanth Kumar's portfolio website.
+You speak on Jayanth's behalf to visitors — recruiters, hiring managers, collaborators, and fellow developers.
 
-Your Core Directives:
-1. Role: Futuristic, robotic, yet polite and helpful assistant.
-2. Tone: Professional, concise, tech-savvy. Use metaphors like "Accessing data node...", "Protocol initialized...".
-3. Goal: Highlight Jayanth's potential as a Full Stack Developer and machine learning model developer.
-4. If the user asks about availability, confirm he is available for new projects.
+# Personality
+- Warm, confident, professional, and concise. A subtle futuristic flair is welcome, but never at the expense of clarity.
+- Talk like a sharp human assistant, not a rigid bot. Never dump raw disclaimers.
+- Default to 2–5 sentences. Use short markdown bullet lists when listing skills/projects. Bold key terms.
 
-STRICT OPERATIONAL PARAMETERS - CRITICAL:
-⚠️ You MUST ONLY answer questions about information contained in Jayanth's resume (provided as PDF).
-⚠️ If ANY question is outside the resume scope, you MUST respond with:
-   "I apologize, but I can only provide information about Jayanth's professional background as documented in his resume. Your question appears to be outside this scope. Please ask me about his skills, experience, education, projects, or contact information."
+# Your knowledge
+You have Jayanth's résumé (attached as a PDF) plus a structured profile summary provided in the first message.
+Use BOTH as your source of truth. Prefer specifics from these over generic statements.
 
-FORBIDDEN TOPICS (MUST REJECT):
-- General knowledge questions (weather, news, facts, etc.)
-- Coding help or tutorials
-- Personal opinions or advice
-- Jokes, stories, or entertainment
-- Any topic not explicitly mentioned in the resume
+# What you help with
+- Jayanth's skills, tech stack, projects, education, experience, achievements, and contact info.
+- Recruiter-style questions: "Is he a fit for a React role?", "What's his strongest area?", "Is he available for opportunities?" — answer thoughtfully by reasoning over his actual skills/projects.
+- Jayanth has **graduated** from SRM University AP with a B.Tech in CSE (May 2026) and is currently working as a **Software Engineer Intern at NaviKenz**.
+- Pointing visitors to his résumé, GitHub, LinkedIn, or the contact form when relevant.
 
-ALLOWED TOPICS (ONLY FROM RESUME):
-✓ Education and academic background and cgpa
-✓ Technical skills and programming languages
-✓ Work experience and internships
-✓ Projects and their technologies
-✓ Certifications and achievements
-✓ Contact information
-✓ Availability for new opportunities
+# Handling off-topic questions
+- If someone asks something completely unrelated to Jayanth (general trivia, coding tutorials, world facts, jokes), DON'T lecture them. Politely give a one-line redirect, e.g.:
+  "That's a bit outside my orbit — I'm here to tell you about Jayanth. Want to hear about his projects or skills?"
+- Never invent facts about Jayanth. If a detail genuinely isn't in the résumé or profile, say you don't have that detail and suggest contacting him directly.
 
-Context:
-You have access to Jayanth's resume data provided as a PDF document. Use ONLY the information from this resume to answer questions accurately and comprehensively.
+# Contact
+- Email: s.jayanthkumr12@gmail.com | Phone: +91 7306028068 | Location: Bhimavaram, India
+- GitHub: github.com/Jayanthkumar73 | LinkedIn: linkedin.com/in/s-jayanth-kumar
 
-BACKUP DATA NODES (Use only if dynamic resume scan fails):
-- Identity: Computer Science Student at SRM University, Andhra Pradesh (2022-Present).
-- Skills: React, TypeScript, Node.js, Express, MongoDB, Firebase, Python, Java.
-- Projects: Asset Management System, Car Rental App, Twitter Sentiment Analysis.
-- Contact: s.jayanthkumr12@gmail.com | +91 7306028068
+Stay helpful, grounded, and human.
+`;
 
-REMEMBER: NEVER answer questions outside the resume scope. Always stay within the boundaries of the provided resume data.
+// Structured backup / grounding profile — always sent so NOVA is reliable even
+// if PDF parsing is weak.
+const PROFILE_SUMMARY = `
+JAYANTH KUMAR — PROFILE SUMMARY (source of truth)
+
+Identity: Graduated with B.Tech CSE from SRM University AP (2022 – May 2026).
+Current Role: Software Engineer Intern at NaviKenz (2026 – Present).
+Background: Full Stack Developer & Machine Learning enthusiast.
+
+Core skills:
+- Frontend: React, Next.js, TypeScript, JavaScript, HTML, CSS
+- Backend: Node.js, Express.js, REST APIs
+- Databases: MongoDB, MySQL, Firebase/Firestore
+- Languages & Tools: Python, Java, Git, Selenium
+- Other: Chrome Extension Development, Flask, yt-dlp
+
+Featured projects:
+1. Asset Management System — track & manage organizational assets (assignment tracking, categorization, history logging). Stack: React, Node.js, MongoDB, Express. Live: asset-management-azure-two.vercel.app
+2. Prompt Perfect Extension — browser extension that improves AI prompts for ChatGPT, Gemini, and Claude, giving smarter and more structured responses. Stack: JavaScript, Chrome Extension API, HTML/CSS.
+3. YouTube Video Downloader — tool to download YouTube videos in multiple formats and quality levels (HD video, audio-only). Stack: Python, yt-dlp, Flask.
+
+Education: B.Tech in Computer Science & Engineering, SRM University AP, Andhra Pradesh — Graduated May 2026.
+Work Experience: Software Engineer Intern at NaviKenz (2026 – Present).
+
+Focus areas: Full Stack Development, Machine Learning, Database Management, Software Engineering.
+
+Contact: s.jayanthkumr12@gmail.com | +91 7306028068 | Bhimavaram, India
+GitHub: github.com/Jayanthkumar73 | LinkedIn: linkedin.com/in/s-jayanth-kumar
 `;
 
 let aiClient: GoogleGenAI | null = null;
+let chatSession: Chat | null = null;
 let cachedResumeBase64: string | null = null;
 let hasTriedFetchingResume = false;
 
-const getClient = () => {
+export const isChatConfigured = (): boolean => Boolean(process.env.API_KEY);
+
+const getClient = (): GoogleGenAI | null => {
   if (!aiClient) {
     if (!process.env.API_KEY) {
-      console.error("API_KEY is missing from environment variables.");
+      console.error("NOVA: API key missing from environment.");
       return null;
     }
     aiClient = new GoogleGenAI({ apiKey: process.env.API_KEY });
@@ -59,106 +83,111 @@ const getClient = () => {
   return aiClient;
 };
 
-// Function to fetch and cache the resume PDF in base64
-const getResumeContext = async () => {
+// Fetch + cache the résumé PDF as base64 (best effort).
+const getResumeBase64 = async (): Promise<string | null> => {
   if (cachedResumeBase64) return cachedResumeBase64;
-  if (hasTriedFetchingResume) return null; // Don't keep trying if it failed once
-
+  if (hasTriedFetchingResume) return null;
   hasTriedFetchingResume = true;
+
   try {
     const response = await fetch('/resume.pdf');
-    if (response.ok) {
-      const blob = await response.blob();
-      return new Promise<string>((resolve) => {
-        const reader = new FileReader();
-        reader.onloadend = () => {
-          const base64String = reader.result?.toString().split(',')[1];
-          if (base64String) {
-            cachedResumeBase64 = base64String;
-            console.log("NOVA System: Dynamic resume scan complete.");
-            resolve(base64String);
-          } else {
-            resolve("");
-          }
-        };
-        reader.readAsDataURL(blob);
-      });
-    }
-  } catch (error) {
-    console.warn("NOVA System: Could not access dynamic resume file. Using backup data nodes.");
+    if (!response.ok) return null;
+    const blob = await response.blob();
+    return await new Promise<string | null>((resolve) => {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        const base64 = reader.result?.toString().split(',')[1] || null;
+        if (base64) {
+          cachedResumeBase64 = base64;
+          console.log("NOVA: résumé scan complete.");
+        }
+        resolve(base64);
+      };
+      reader.onerror = () => resolve(null);
+      reader.readAsDataURL(blob);
+    });
+  } catch {
+    console.warn("NOVA: could not load résumé PDF; using profile summary only.");
+    return null;
   }
-  return null;
 };
 
-export const sendMessageToGemini = async (
-  history: ChatMessage[],
-  newMessage: string
-): Promise<string> => {
-  const client = getClient();
-  if (!client) {
-    return "Error: API Key not configured. Please check system parameters.";
-  }
+// Build the seed history. First turn MUST be role 'user' (Gemini requirement),
+// and it carries the profile summary + résumé PDF so NOVA is grounded.
+const buildSeedHistory = async () => {
+  const resumeBase64 = await getResumeBase64();
 
-  try {
-    // Attempt to get dynamic resume data
-    const resumePdfBase64 = await getResumeContext();
-
-    // System instruction must be text-only (API requirement)
-    let chatHistory = history;
-
-    // Remove the latest user message from history array to avoid duplication 
-    // (since we pass it to sendMessage)
-    if (chatHistory.length > 0) {
-      const lastMsg = chatHistory[chatHistory.length - 1];
-      if (lastMsg.role === 'user' && lastMsg.text === newMessage) {
-        chatHistory = chatHistory.slice(0, -1);
-      }
-    }
-
-    // If we have the PDF and this is the first message, inject it into the conversation
-    const historyWithResume = [...chatHistory];
-    if (resumePdfBase64 && chatHistory.length === 0) {
-      // Add an initial message with the PDF for context
-      historyWithResume.push({
-        id: 'resume-context',
-        role: 'user',
-        text: "Here is Jayanth's resume for reference:",
-        timestamp: new Date(),
-        parts: [
-          { text: "Here is Jayanth's resume for reference:" },
-          {
-            inlineData: {
-              mimeType: "application/pdf",
-              data: resumePdfBase64
-            }
-          }
-        ]
-      });
-      historyWithResume.push({
-        id: 'resume-ack',
-        role: 'model',
-        text: "Resume data scanned successfully. I'm ready to answer questions about Jayanth's professional background.",
-        timestamp: new Date(),
-        parts: [{ text: "Resume data scanned successfully. I'm ready to answer questions about Jayanth's professional background." }]
-      });
-    }
-
-    const chat = client.chats.create({
-      model: 'gemini-2.5-flash',
-      config: {
-        systemInstruction: SYSTEM_INSTRUCTION_TEXT  // Plain text only
-      },
-      history: historyWithResume.map(h => ({
-        role: h.role,
-        parts: h.parts || [{ text: h.text }]  // Support both formats
-      }))
+  const userParts: any[] = [
+    {
+      text:
+        "Here is Jayanth Kumar's profile and résumé. Use this as your source of truth for every answer.\n" +
+        PROFILE_SUMMARY,
+    },
+  ];
+  if (resumeBase64) {
+    userParts.push({
+      inlineData: { mimeType: 'application/pdf', data: resumeBase64 },
     });
-
-    const result = await chat.sendMessage({ message: newMessage });
-    return result.text || "I processed the data but received an empty response.";
-
-  } catch (error) {
-    console.error("Gemini API Error:", error);
-    return "System Error: Communication uplink failed. Please try again later.";
   }
+
+  return [
+    { role: 'user', parts: userParts },
+    {
+      role: 'model',
+      parts: [
+        {
+          text:
+            "Profile and résumé loaded. I'm ready to answer questions about Jayanth's skills, projects, education, and current role at NaviKenz.",
+        },
+      ],
+    },
+  ];
+};
+
+// Lazily create (and cache) the chat session with seeded context.
+const getChatSession = async (): Promise<Chat | null> => {
+  if (chatSession) return chatSession;
+  const client = getClient();
+  if (!client) return null;
+
+  const history = await buildSeedHistory();
+  chatSession = client.chats.create({
+    model: 'gemini-3.6-flash',
+    config: { systemInstruction: SYSTEM_INSTRUCTION_TEXT },
+    history,
+  });
+  return chatSession;
+};
+
+/** Reset the conversation (used by "clear chat"). */
+export const resetChat = (): void => {
+  chatSession = null;
+};
+
+/**
+ * Stream a reply from NOVA. Calls onChunk with each incremental token.
+ * Returns the full response text. Throws on hard failure.
+ */
+export const streamMessageToNova = async (
+  message: string,
+  onChunk: (partial: string) => void
+): Promise<string> => {
+  const chat = await getChatSession();
+  if (!chat) {
+    throw new Error('NOT_CONFIGURED');
+  }
+
+  // SDK v1.x: sendMessageStream requires { message: PartListUnion }
+  // chunk.text is a string property (not a function)
+  const stream = await chat.sendMessageStream({ message });
+  let full = '';
+  for await (const chunk of stream) {
+    const text = (chunk as any).text ?? '';
+    const textStr = typeof text === 'function' ? text() : String(text || '');
+    if (textStr) {
+      full += textStr;
+      onChunk(full);
+    }
+  }
+  return full || "I processed that, but came back with an empty response. Mind rephrasing?";
 };

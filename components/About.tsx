@@ -1,78 +1,133 @@
 import React from 'react';
 import { ScrollReveal } from './ScrollReveal';
 
+const skillChips = ['React', 'TypeScript', 'Node.js', 'Express', 'Python', 'Firebase'];
+
 export const About: React.FC = () => {
   return (
     <section id="about" className="py-24 px-6 relative z-10">
       <div className="max-w-6xl mx-auto">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+        <ScrollReveal>
+          <div className="mb-14">
+            <span className="section-label">About Me</span>
+            <h2 className="text-3xl md:text-4xl font-bold font-grotesk" style={{ color: 'var(--text-1)' }}>
+              Who I am
+            </h2>
+          </div>
+        </ScrollReveal>
 
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16 items-start">
+          {/* Left — Profile */}
           <ScrollReveal>
-            <div className="relative">
-              <div className="glass-panel p-8 rounded-3xl border-l-4 border-neon-cyan relative z-10 bg-white/50 dark:bg-transparent">
-
-                {/* Profile Photo */}
-                <div className="flex justify-center mb-8">
-                  <div className="relative w-40 h-40 md:w-48 md:h-48 group">
-                    {/* Glow Effect */}
-                    <div className="absolute inset-0 bg-gradient-to-r from-neon-cyan to-neon-purple rounded-full blur-xl opacity-50 group-hover:opacity-75 transition-opacity duration-500 animate-pulse"></div>
-                    {/* Image */}
-                    <img
-                      src="/image1.jpeg"
-                      alt="Jayanth Kumar"
-                      className="relative w-full h-full object-cover rounded-full border-4 border-white/20 shadow-2xl group-hover:scale-105 transition-transform duration-500"
-                    />
-                  </div>
-                </div>
-
-                <h2 className="font-orbitron font-bold text-4xl mb-6 text-gray-900 dark:text-white text-center md:text-left">ABOUT <span className="text-gradient">ME</span></h2>
-                <div className="space-y-6 text-gray-700 dark:text-gray-300 font-outfit text-lg leading-relaxed text-center md:text-left">
-                  <p>
-                    I'm a Computer Science student at <strong className="text-black dark:text-white">SRM University, Andhra Pradesh</strong>, with a passion for building intelligent systems that make a difference.
-                  </p>
-                  <p>
-                    My journey in tech began with curiosity and has evolved into a mission to build applications that solve real-world problems. I specialize in modern web technologies and continuously adapt to the latest industry trends.
-                  </p>
-                  <p>
-                    When I'm not coding, you'll find me exploring new technologies, contributing to open-source projects, or sharing my knowledge with the developer community.
-                  </p>
-                </div>
-
-                <div className="mt-8 grid grid-cols-2 gap-4">
-                  <div className="glass-panel p-4 rounded-xl text-center bg-white/60 dark:bg-white/5">
-                    <div className="text-3xl font-orbitron font-bold text-neon-purple mb-1">5+</div>
-                    <div className="text-sm text-gray-600 dark:text-gray-400 uppercase tracking-wider">Projects</div>
-                  </div>
-                  <div className="glass-panel p-4 rounded-xl text-center bg-white/60 dark:bg-white/5">
-                    <div className="text-3xl font-orbitron font-bold text-neon-blue mb-1">Fresh</div>
-                    <div className="text-sm text-gray-600 dark:text-gray-400 uppercase tracking-wider">Talent</div>
-                  </div>
+            <div className="card p-8 hover-glow">
+              {/* Profile Photo */}
+              <div className="flex justify-center mb-8">
+                <div className="relative w-36 h-36 md:w-40 md:h-40">
+                  <div
+                    className="absolute -inset-1 rounded-full animate-spin-slow"
+                    style={{
+                      background: 'conic-gradient(from 0deg, var(--primary), #a78bfa, var(--primary))',
+                      opacity: 0.6,
+                    }}
+                  />
+                  <img
+                    src="/image1.jpeg"
+                    alt="Jayanth Kumar"
+                    className="relative w-full h-full object-cover rounded-full"
+                    style={{ border: '3px solid var(--card)' }}
+                  />
                 </div>
               </div>
 
-              {/* Decorative background element */}
-              <div className="absolute -top-10 -right-10 w-full h-full border-2 border-neon-purple/20 rounded-3xl -z-10"></div>
-            </div>
-          </ScrollReveal>
+              <h3 className="font-grotesk font-bold text-xl mb-1 text-center" style={{ color: 'var(--text-1)' }}>
+                Jayanth Kumar
+              </h3>
+              <p className="text-sm text-center mb-6 text-body-3" style={{ fontFamily: 'JetBrains Mono, monospace' }}>
+                Software Engineer Intern @ NaviKenz
+              </p>
 
-          <ScrollReveal className="delay-200">
-            <div className="grid grid-cols-2 gap-6">
-              {['React', 'TypeScript', 'Node.js', 'Express', 'UI/UX', 'Git'].map((skill, i) => (
-                <div key={skill} className="glass-panel p-6 rounded-2xl flex items-center justify-center hover:border-neon-cyan/50 transition-colors group bg-white/40 dark:bg-white/5">
-                  <span className="font-orbitron font-bold text-gray-600 dark:text-gray-400 group-hover:text-neon-cyan transition-colors">{skill}</span>
+              <div className="space-y-3 text-body-2 leading-relaxed text-sm">
+                <p>
+                  B.Tech CSE graduate from{' '}
+                  <strong style={{ color: 'var(--text-1)' }}>SRM University AP</strong>{' '}
+                  (May 2026), with a passion for building elegant software that solves real problems.
+                </p>
+                <p>
+                  I specialize in modern web technologies and I'm always learning what's next.
+                </p>
+              </div>
+
+              <div className="mt-6 grid grid-cols-2 gap-3">
+                <div className="card-alt p-4 rounded-xl text-center">
+                  <div className="text-2xl font-bold font-grotesk text-gradient">3+</div>
+                  <div className="text-xs mt-1 text-body-3 uppercase tracking-wider">Projects</div>
                 </div>
-              ))}
-            </div>
-
-            <div className="mt-10 p-6 rounded-2xl bg-gradient-to-r from-neon-purple/10 to-neon-blue/10 border border-gray-200 dark:border-white/10">
-              <h3 className="font-orbitron font-bold text-xl mb-2 text-gray-900 dark:text-white">Current Status</h3>
-              <div className="flex items-center space-x-3">
-                <div className="w-3 h-3 bg-green-500 rounded-full animate-pulse"></div>
-                <p className="text-gray-700 dark:text-gray-300">Open to new opportunities & internships</p>
+                <div className="card-alt p-4 rounded-xl text-center">
+                  <div className="text-2xl font-bold font-grotesk" style={{ color: 'var(--accent)' }}>2026</div>
+                  <div className="text-xs mt-1 text-body-3 uppercase tracking-wider">Graduate</div>
+                </div>
               </div>
             </div>
           </ScrollReveal>
 
+          {/* Right — Skills + Status */}
+          <ScrollReveal delay={150}>
+            <div className="space-y-6">
+              <div>
+                <h3 className="text-sm font-semibold mb-4 text-body-3 uppercase tracking-wider"
+                  style={{ fontFamily: 'JetBrains Mono, monospace' }}>
+                  Core Technologies
+                </h3>
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                  {skillChips.map((skill) => (
+                    <div
+                      key={skill}
+                      className="card p-4 rounded-xl flex items-center justify-center hover-glow cursor-default"
+                    >
+                      <span className="text-sm font-semibold font-grotesk" style={{ color: 'var(--text-1)' }}>
+                        {skill}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Current Status */}
+              <div className="card p-5 rounded-xl">
+                <h3 className="text-sm font-semibold mb-3" style={{ color: 'var(--text-1)' }}>
+                  Current Status
+                </h3>
+                <div className="flex items-center gap-3">
+                  <span className="relative flex h-2.5 w-2.5 shrink-0">
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full opacity-75" style={{ background: 'var(--accent)' }}></span>
+                    <span className="relative inline-flex rounded-full h-2.5 w-2.5" style={{ background: 'var(--accent)' }}></span>
+                  </span>
+                  <p className="text-sm text-body-2">
+                    Software Engineer Intern at <strong style={{ color: 'var(--text-1)' }}>NaviKenz</strong>
+                  </p>
+                </div>
+              </div>
+
+              {/* CTAs */}
+              <div className="flex flex-wrap gap-3">
+                <a
+                  href="#contact"
+                  onClick={(e) => { e.preventDefault(); document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' }); }}
+                  className="btn-primary"
+                >
+                  Let's Talk
+                </a>
+                <a
+                  href="https://github.com/Jayanthkumar73"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="btn-secondary"
+                >
+                  GitHub
+                </a>
+              </div>
+            </div>
+          </ScrollReveal>
         </div>
       </div>
     </section>
