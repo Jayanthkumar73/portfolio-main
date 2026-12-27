@@ -2,7 +2,7 @@
 
 My personal site: who I am, what I've built, what I work with, and a chat assistant that answers questions about me.
 
-**Live site:** https://portfolio-gold-zeta-15.vercel.app
+**Live site:** https://portfolio-main-xi-wheat.vercel.app
 
 I'm a full-time developer at Navikenz (since March 2026), with a B.Tech in Computer Science (AI & ML) from SRM University AP.
 
