@@ -14,7 +14,7 @@ import {
 
 export const config = { maxDuration: 30 };
 
-const MODELS = ['gemini-helium', 'gemini-3.8-flash', 'gemini-3.5-flash-lite'];
+const MODELS = ['gemini-3.5-flash-lite', 'gemini-helium', 'gemini-3.8-flash'];
 const MAX_BODY_BYTES = 24_000;
 const MAX_TURNS = 24;
 const MAX_USER_CHARS = 1_500;
