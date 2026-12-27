@@ -1,176 +1,122 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { person } from '../data/profile';
+import './navbar.css';
 
 interface NavbarProps {
-  isDarkMode: boolean;
-  toggleTheme: () => void;
+  theme: 'dark' | 'light';
+  onToggleTheme: () => void;
 }
 
-const RESUME_URL = 'https://drive.google.com/file/d/1Aiinn9XWRQK9hLq0VYz7pZgWdCoCYt2O/view?usp=sharing';
+const LINKS = [
+  { id: 'work', label: 'Work' },
+  { id: 'journey', label: 'Journey' },
+  { id: 'stack', label: 'Stack' },
+  { id: 'contact', label: 'Contact' },
+];
 
-export const Navbar: React.FC<NavbarProps> = ({ isDarkMode, toggleTheme }) => {
-  const [isOpen, setIsOpen] = useState(false);
+export const Navbar: React.FC<NavbarProps> = ({ theme, onToggleTheme }) => {
+  const [open, setOpen] = useState(false);
+  const [active, setActive] = useState('');
   const [scrolled, setScrolled] = useState(false);
-  const [active, setActive] = useState('home');
-
-  const navItems = ['Home', 'About', 'Education', 'Projects', 'Skills', 'Contact'];
+  const progress = useRef<HTMLDivElement>(null);
+  const menuButton = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 20);
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      const y = window.scrollY;
+      if (progress.current) progress.current.style.transform = `scaleX(${max > 0 ? Math.min(1, y / max) : 0})`;
+      setScrolled(y > 8);
+      let current = '';
+      for (const { id } of LINKS) {
+        const el = document.getElementById(id);
+        if (el && el.getBoundingClientRect().top <= window.innerHeight * 0.4) current = id;
+      }
+      // The last section may be too short to ever reach the line above.
+      if (max > 0 && y >= max - 2) current = 'contact';
+      setActive(current);
+    };
+    const queue = () => { frame ||= requestAnimationFrame(update); };
+    update();
+    window.addEventListener('scroll', queue, { passive: true });
+    window.addEventListener('resize', queue);
+    const grown = new ResizeObserver(queue);
+    grown.observe(document.body);
+    return () => {
+      cancelAnimationFrame(frame);
+      grown.disconnect();
+      window.removeEventListener('scroll', queue);
+      window.removeEventListener('resize', queue);
+    };
   }, []);
 
   useEffect(() => {
-    const ids = navItems.map((i) => i.toLowerCase());
-    const observer = new IntersectionObserver(
-      (entries) => { entries.forEach((e) => { if (e.isIntersecting) setActive(e.target.id); }); },
-      { rootMargin: '-45% 0px -50% 0px', threshold: 0 }
-    );
-    ids.forEach((id) => { const el = document.getElementById(id); if (el) observer.observe(el); });
-    return () => observer.disconnect();
-  }, []);
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      setOpen(false);
+      menuButton.current?.focus();
+    };
+    const wide = window.matchMedia('(min-width: 721px)');
+    const onWide = () => wide.matches && setOpen(false);
+    document.addEventListener('keydown', onKey);
+    wide.addEventListener('change', onWide);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      wide.removeEventListener('change', onWide);
+    };
+  }, [open]);
 
-  const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, id: string) => {
-    e.preventDefault();
-    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
-    setIsOpen(false);
-  };
+  const close = () => setOpen(false);
 
   return (
-    <nav className="fixed w-full z-50 top-0 px-4 sm:px-6 py-3">
-      <div
-        className={`navbar-glass rounded-2xl max-w-7xl mx-auto px-5 py-3 flex justify-between items-center transition-all duration-300 ${
-          scrolled ? 'shadow-md' : ''
-        }`}
-        style={scrolled ? { boxShadow: 'var(--shadow-md)' } : {}}
-      >
-        {/* Logo */}
-        <div
-          className="font-grotesk font-bold text-xl tracking-tight cursor-pointer select-none"
-          style={{ color: 'var(--text-1)' }}
-          onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+    <header className={`navbar${scrolled || open ? ' navbar-solid' : ''}`}>
+      <nav className="wrap navbar-row" aria-label="Main">
+        <a className="navbar-name" href="#home" onClick={close}>{person.name}</a>
+
+        <button
+          ref={menuButton}
+          type="button"
+          className="navbar-menu-button"
+          aria-expanded={open}
+          aria-controls="navbar-links"
+          onClick={() => setOpen((o) => !o)}
         >
-          jayanth<span style={{ color: 'var(--primary)' }}>.</span>dev
-        </div>
+          {open ? 'Close' : 'Menu'}
+        </button>
 
-        {/* Desktop Nav */}
-        <div className="hidden md:flex items-center gap-1">
-          {navItems.map((item) => {
-            const id = item.toLowerCase();
-            const isActive = active === id;
-            return (
-              <a
-                key={item}
-                href={`#${id}`}
-                onClick={(e) => handleNavClick(e, id)}
-                className="relative px-3 py-2 text-sm font-medium rounded-lg transition-colors duration-200"
-                style={{
-                  color: isActive ? 'var(--primary)' : 'var(--text-2)',
-                  background: isActive ? 'rgba(99, 102, 241, 0.08)' : 'transparent',
-                }}
-              >
-                {item}
-              </a>
-            );
-          })}
+        <ul id="navbar-links" className={`navbar-links${open ? ' navbar-links-open' : ''}`}>
+          {LINKS.map(({ id, label }) => (
+            <li key={id}>
+              <a href={`#${id}`} aria-current={active === id ? 'location' : undefined} onClick={close}>{label}</a>
+            </li>
+          ))}
+          <li>
+            <a href={person.resume} target="_blank" rel="noreferrer" onClick={close}>Resume</a>
+          </li>
+        </ul>
 
-          <a
-            href={RESUME_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="ml-3 btn-primary"
-            style={{ padding: '7px 16px', fontSize: '13px' }}
-          >
-            Résumé
-          </a>
-
-          <button
-            onClick={toggleTheme}
-            className="ml-2 p-2 rounded-lg transition-colors duration-200"
-            style={{ color: 'var(--text-2)' }}
-            aria-label="Toggle Theme"
-            onMouseEnter={(e) => (e.currentTarget.style.background = 'var(--card-alt)')}
-            onMouseLeave={(e) => (e.currentTarget.style.background = 'transparent')}
-          >
-            {isDarkMode ? (
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
-              </svg>
+        <button
+          type="button"
+          className="navbar-theme"
+          onClick={onToggleTheme}
+          aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}
+        >
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+            {theme === 'dark' ? (
+              <>
+                <circle cx="12" cy="12" r="4" />
+                <path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8" />
+              </>
             ) : (
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
-              </svg>
+              <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" />
             )}
-          </button>
-        </div>
-
-        {/* Mobile controls */}
-        <div className="md:hidden flex items-center gap-2">
-          <button
-            onClick={toggleTheme}
-            className="p-2 rounded-lg transition-colors"
-            style={{ color: 'var(--text-2)' }}
-            aria-label="Toggle Theme"
-          >
-            {isDarkMode ? (
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
-              </svg>
-            ) : (
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
-              </svg>
-            )}
-          </button>
-          <button
-            onClick={() => setIsOpen(!isOpen)}
-            className="p-1"
-            style={{ color: 'var(--text-1)' }}
-            aria-label="Toggle Menu"
-          >
-            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              {isOpen
-                ? <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                : <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
-              }
-            </svg>
-          </button>
-        </div>
-      </div>
-
-      {/* Mobile Menu */}
-      {isOpen && (
-        <div className="md:hidden absolute top-20 left-4 right-4 animate-slide-down">
-          <div className="navbar-glass rounded-2xl p-5 flex flex-col gap-2" style={{ boxShadow: 'var(--shadow-md)' }}>
-            {navItems.map((item) => {
-              const id = item.toLowerCase();
-              return (
-                <a
-                  key={item}
-                  href={`#${id}`}
-                  onClick={(e) => handleNavClick(e, id)}
-                  className="px-4 py-3 rounded-xl text-base font-medium transition-colors"
-                  style={{
-                    color: active === id ? 'var(--primary)' : 'var(--text-1)',
-                    background: active === id ? 'rgba(99,102,241,0.08)' : 'transparent',
-                  }}
-                >
-                  {item}
-                </a>
-              );
-            })}
-            <a
-              href={RESUME_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn-primary mt-2 justify-center"
-            >
-              View Résumé
-            </a>
-          </div>
-        </div>
-      )}
-    </nav>
+          </svg>
+        </button>
+      </nav>
+      <div ref={progress} className="navbar-progress" aria-hidden="true" />
+    </header>
   );
 };

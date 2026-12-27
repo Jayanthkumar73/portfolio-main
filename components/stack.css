@@ -1,0 +1,150 @@
+.stack-intro { max-width: 52ch; margin: -1.5rem 0 2.5rem; color: var(--mist); }
+
+.stack-system {
+  display: grid;
+  grid-template-columns: 10.5rem minmax(0, 1fr) 10.5rem;
+  grid-template-areas: 'languages diagram tools';
+  gap: clamp(1rem, 2vw, 1.75rem);
+}
+
+/* Layered diagram. The trunk runs in the left gutter; wires sit above layers, below chips. */
+.stack-diagram {
+  --stack-gutter: 2.75rem;
+  grid-area: diagram;
+  position: relative;
+  isolation: isolate;
+  min-width: 0;
+}
+.stack-wires { position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: visible; }
+.stack-wires path { fill: none; }
+.stack-wire { stroke: var(--line); stroke-width: 1.5; }
+.stack-wire-deploy { stroke-dasharray: 3 5; }
+.stack-route {
+  stroke: var(--ice); stroke-width: 2;
+  stroke-dasharray: 1;
+  animation: stack-draw 0.7s var(--ease) both;
+  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--ice) 60%, transparent));
+}
+@keyframes stack-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.stack-packet { fill: var(--ice); filter: drop-shadow(0 0 6px var(--ice)); }
+.stack-packet.stack-response { fill: var(--signal); filter: drop-shadow(0 0 6px var(--signal)); }
+
+.stack-terminal {
+  display: flex; align-items: center;
+  margin-bottom: 0.85rem;
+  font-size: var(--step--1); font-weight: 600; color: var(--mist);
+}
+.stack-terminal span {
+  position: relative; z-index: 2;
+  width: 14px; height: 14px; flex: none;
+  margin-inline: calc((var(--stack-gutter) - 14px) / 2);
+  border: 3px solid var(--ice); border-radius: 50%;
+  background: var(--ink);
+}
+
+.stack-layer {
+  margin: 0 0 0.75rem var(--stack-gutter);
+  padding: 1.1rem 1.25rem 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: color-mix(in srgb, var(--ink-2) 75%, transparent);
+  transition: border-color 0.25s, box-shadow 0.35s, background-color 0.25s;
+}
+.stack-layer-on {
+  border-color: var(--ice);
+  background: var(--ink-2);
+  box-shadow: 0 0 2.5rem -0.75rem color-mix(in srgb, var(--ice) 55%, transparent);
+}
+.stack-layer-cloud {
+  margin-top: 1.5rem; margin-bottom: 0;
+  border-top: 3px solid var(--signal);
+  background:
+    repeating-linear-gradient(135deg, color-mix(in srgb, var(--line) 55%, transparent) 0 1px, transparent 1px 9px),
+    var(--ink-2);
+}
+.stack-layer-cloud.stack-layer-on { border-top-color: var(--signal); }
+
+.stack-layer-head { display: grid; grid-template-columns: minmax(0, 14rem) minmax(0, 1fr); gap: 0.25rem 1.25rem; align-items: start; }
+.stack-layer-name {
+  padding: 0; border: 0; background: none; cursor: pointer; text-align: left;
+  min-height: 2.75rem;
+  font-family: var(--font-display);
+  font-size: var(--step-1); font-weight: 800; font-stretch: 112%; line-height: 1.1;
+}
+.stack-layer-name:hover, .stack-layer-name[aria-pressed='true'] { color: var(--ice); }
+.stack-layer-head p { color: var(--mist); font-size: var(--step--1); padding-top: 0.25rem; }
+
+/* row-gap leaves room for each row's branch wire */
+.stack-nodes { display: flex; flex-wrap: wrap; gap: 1.4rem 0.75rem; margin-top: 1.7rem; }
+.stack-nodes li { display: flex; }
+
+.stack-chip {
+  position: relative; z-index: 2;
+  min-height: 2.75rem; padding: 0.45rem 1rem;
+  border: 1.5px solid var(--line); border-radius: 0.35rem;
+  background: var(--ink); cursor: pointer;
+  font-weight: 600; white-space: nowrap;
+  transition: border-color 0.2s, box-shadow 0.25s, background-color 0.2s, color 0.2s;
+}
+.stack-nodes .stack-chip::before {
+  content: '';
+  position: absolute; left: 50%; top: -4.5px;
+  width: 7px; height: 7px; margin-left: -3.5px;
+  border-radius: 50%; background: var(--line);
+}
+.stack-chip:hover { border-color: var(--paper); }
+.stack-chip.stack-lit { border-color: var(--ice); }
+.stack-chip.stack-lit::before { background: var(--ice); }
+.stack-chip.stack-hit { box-shadow: 0 0 1.4rem color-mix(in srgb, var(--ice) 70%, transparent), inset 0 0 0.8rem color-mix(in srgb, var(--ice) 25%, transparent); }
+.stack-chip[aria-pressed='true'] { background: var(--paper); border-color: var(--paper); color: var(--ink); }
+
+/* Cross-cutting columns, bracketing every layer */
+.stack-rail {
+  display: flex; flex-direction: column;
+  min-width: 0;
+  padding-top: 0.25rem;
+  border-top: 3px solid var(--line);
+}
+.stack-rail-languages { grid-area: languages; }
+.stack-rail-tools { grid-area: tools; }
+.stack-rail h3 { margin-top: 0.75rem; font-size: var(--step-1); font-weight: 800; font-stretch: 112%; }
+.stack-rail p { margin: 0.25rem 0 1rem; color: var(--mist); font-size: var(--step--1); }
+.stack-rail ul { flex: 1; display: flex; flex-direction: column; justify-content: flex-start; gap: 0.6rem; }
+.stack-rail li { display: flex; }
+.stack-rail .stack-chip { width: 100%; text-align: left; white-space: normal; }
+
+.stack-caption {
+  min-height: 3.2em; margin-top: 1.25rem; padding-left: 1rem;
+  border-left: 3px solid var(--ice);
+  font-weight: 600;
+}
+.stack-coursework {
+  margin-top: 2rem; padding-top: 1rem;
+  border-top: 1px solid var(--line);
+  color: var(--mist); font-size: var(--step--1);
+}
+.stack-coursework span { font-weight: 700; }
+
+@media (max-width: 1023px) {
+  .stack-system {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'diagram' 'languages' 'tools';
+    gap: 1.5rem;
+  }
+  .stack-rail ul { flex-direction: row; flex-wrap: wrap; justify-content: flex-start; }
+  .stack-rail .stack-chip { width: auto; }
+}
+@media (max-width: 640px) {
+  .stack-diagram { --stack-gutter: 1.5rem; }
+  .stack-layer { padding: 0.85rem 0.75rem 1rem; }
+  .stack-layer-head { grid-template-columns: minmax(0, 1fr); }
+  .stack-nodes { column-gap: 0.5rem; }
+  .stack-chip { padding-inline: 0.75rem; }
+}
+
+/* a thread through each column, so it reads as spanning the layers */
+@media (min-width: 1024px) {
+  .stack-rail ul { position: relative; isolation: isolate; }
+  .stack-rail ul::before { content: ''; position: absolute; z-index: -1; top: 0; bottom: 0; left: 1.1rem; width: 1.5px; background: var(--line); }
+  .stack-rail .stack-chip { z-index: auto; }
+}

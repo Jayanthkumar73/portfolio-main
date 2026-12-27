@@ -1,0 +1,14 @@
+/* A fine dot grid that only shows around the cursor. */
+.spotlight {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s;
+  background-image: radial-gradient(color-mix(in srgb, var(--ice) 60%, transparent) 1px, transparent 1.6px);
+  background-size: 22px 22px;
+  -webkit-mask-image: radial-gradient(11rem circle at var(--spot-x, 50%) var(--spot-y, 50%), #000, transparent);
+  mask-image: radial-gradient(11rem circle at var(--spot-x, 50%) var(--spot-y, 50%), #000, transparent);
+}
+.spotlight-on { opacity: 1; }

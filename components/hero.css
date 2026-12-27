@@ -1,0 +1,76 @@
+.hero {
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  align-items: center;
+  padding-top: 4.5rem;
+}
+.hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  align-items: center;
+  gap: clamp(1rem, 3vw, 3rem);
+}
+.hero-text { container-type: inline-size; position: relative; z-index: 1; }
+.hero-name {
+  font-size: min(17.5cqi, 8.5rem);
+  line-height: 0.92;
+  letter-spacing: -0.015em;
+  font-variation-settings: 'wdth' 108, 'wght' 760;
+  margin-bottom: 1.75rem;
+}
+.hero-word { display: block; white-space: nowrap; }
+.hero-letter {
+  display: inline-block;
+  font-variation-settings: 'wdth' 108, 'wght' 760;
+  transition: font-variation-settings 0.18s var(--ease);
+}
+.hero-intro { font-size: var(--step-1); line-height: 1.5; color: var(--mist); max-width: 32rem; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 2rem; }
+.hero-links { display: flex; gap: 1.5rem; margin-top: 1.5rem; }
+.hero-links a { padding-block: 0.35rem; font-weight: 600; }
+
+.hero-portrait {
+  position: relative;
+  justify-self: center;
+  align-self: end;
+  width: min(100%, 32rem, (100svh - 7rem) * 0.815);
+  aspect-ratio: 840 / 1030;
+  margin: 0;
+}
+/* A plain arch behind the cutout; head and shoulders stand a little proud of it. */
+.hero-portrait::before {
+  content: '';
+  position: absolute;
+  inset: 14% 4% 0;
+  border-radius: 999px 999px 0 0;
+  background: var(--ink-2);
+  border: 1.5px solid var(--line);
+  border-bottom: 0;
+}
+.hero-photo {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: bottom;
+}
+.hero-tags li {
+  position: absolute;
+  padding: 0.3rem 0.8rem;
+  background: var(--ink);
+  border: 1.5px solid var(--line);
+  border-radius: 0.35rem;
+  font-size: var(--step--1);
+  font-weight: 600;
+}
+.hero-tags li:nth-child(1) { left: 0; top: 36%; border-color: var(--ice); }
+.hero-tags li:nth-child(2) { right: 0; top: 24%; border-color: var(--signal); }
+.hero-tags li:nth-child(3) { right: -0.5rem; top: 58%; }
+
+@media (max-width: 800px) {
+  .hero { min-height: 0; padding-top: 6rem; }
+  .hero-grid { grid-template-columns: minmax(0, 1fr); gap: 2rem; }
+  .hero-portrait { order: -1; width: min(100%, 22rem); }
+  .hero-name { font-size: min(17.5cqi, 7rem); }
+}

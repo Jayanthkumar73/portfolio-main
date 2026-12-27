@@ -1,284 +1,34 @@
-# 🚀 Jayanth Kumar - Future Tech Portfolio
+# Jayanth Kumar, portfolio
 
-<div align="center">
+React 19, TypeScript and Vite, with plain CSS. Deployed on Vercel.
 
-
-
-A modern, futuristic portfolio website featuring cutting-edge design, smooth animations, and AI-powered chat functionality.
-
-[![React](https://img.shields.io/badge/React-19.2.0-61dafb?style=flat&logo=react&logoColor=white)](https://reactjs.org/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.8.2-3178c6?style=flat&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
-[![Vite](https://img.shields.io/badge/Vite-6.2.0-646cff?style=flat&logo=vite&logoColor=white)](https://vitejs.dev/)
-[![Google AI](https://img.shields.io/badge/Google_AI-Gemini-4285f4?style=flat&logo=google&logoColor=white)](https://ai.google.dev/)
-
-</div>
-
----
-
-## ✨ Features
-
-### 🎨 Modern Design
-- **Futuristic UI/UX** - Sleek, immersive design with glassmorphism effects
-- **Dark/Light Mode** - Seamless theme switching with smooth transitions
-- **Animated Background** - Dynamic mesh gradient background
-- **Responsive Layout** - Optimized for all devices and screen sizes
-- **Smooth Animations** - Scroll-based reveal animations and micro-interactions
-
-### 🤖 AI-Powered Chat
-- **Gemini Integration** - Interactive AI chatbot powered by Google's Gemini API
-- **Real-time Conversations** - Instant responses and natural language processing
-- **Smart Assistant** - Get answers about my skills, projects, and experience
-
-### 📱 Sections
-- **Hero** - Eye-catching introduction with call-to-action
-- **About** - Professional background and personal introduction
-- **Education** - Academic qualifications and achievements
-- **Selected Works** - Showcase of featured projects with details
-- **Skills** - Technical expertise and proficiency levels
-- **Contact** - Get in touch via multiple channels
-- **Footer** - Social links and additional information
-
----
-
-## 🛠️ Tech Stack
-
-| Category | Technologies |
-|----------|-------------|
-| **Frontend** | React 19, TypeScript |
-| **Build Tool** | Vite |
-| **Styling** | Vanilla CSS with CSS Variables |
-| **AI/ML** | Google Gemini API |
-| **Type Safety** | TypeScript 5.8 |
-
----
-
-## 🚀 Getting Started
-
-### Prerequisites
-
-Before you begin, ensure you have the following installed:
-- **Node.js** (v18 or higher)
-- **npm** or **yarn**
-
-### Installation
-
-1. **Clone the repository**
-   ```bash
-   git clone https://github.com/YOUR_USERNAME/jayanth-kumar-future-tech-portfolio.git
-   cd jayanth-kumar-future-tech-portfolio
-   ```
-
-2. **Install dependencies**
-   ```bash
-   npm install
-   ```
-
-3. **Set up environment variables**
-   
-   Create or update the `.env.local` file in the root directory:
-   ```env
-   VITE_GEMINI_API_KEY=your_gemini_api_key_here
-
-   # Contact form (EmailJS) — optional; without these the form opens the
-   # visitor's email app instead of sending directly.
-   VITE_EMAILJS_SERVICE_ID=your_service_id
-   VITE_EMAILJS_TEMPLATE_ID=your_template_id
-   VITE_EMAILJS_PUBLIC_KEY=your_public_key
-   ```
-
-   > **Get your API key**: Visit [Google AI Studio](https://makersuite.google.com/app/apikey) to obtain your free Gemini API key.
-
-   #### 📬 Enabling the contact form (EmailJS)
-
-   The contact form delivers real emails via [EmailJS](https://www.emailjs.com) — no backend needed.
-
-   1. Create a free EmailJS account and add an **Email Service** (e.g. Gmail).
-   2. Create an **Email Template** and include these variables in the template body:
-      `{{from_name}}`, `{{from_email}}`, `{{subject}}`, `{{message}}`.
-   3. Copy your **Service ID**, **Template ID**, and **Public Key** into `.env.local`
-      as shown above, then restart `npm run dev`.
-
-   Until these keys are set, submitting the form gracefully opens the visitor's
-   email client with the message pre-filled to `s.jayanthkumr12@gmail.com`.
-
-   > ⚠️ **Security note:** `.env.local` currently contains a real Gemini key. Make
-   > sure it stays in `.gitignore` (it is by default) and rotate the key if it was
-   > ever committed to a public repo.
-
-4. **Run the development server**
-   ```bash
-   npm run dev
-   ```
-
-5. **Open your browser**
-   
-   Navigate to `http://localhost:5173` to view the portfolio.
-
-### Build for Production
-
-To create an optimized production build:
+## Run it
 
 ```bash
-npm run build
+npm install
+npm run dev
 ```
 
-The build output will be in the `dist/` directory.
+The site runs on http://localhost:3000.
 
-### Preview Production Build
+## Environment variables
 
-To preview the production build locally:
+Put these in `.env.local` for local work, and in the Vercel project settings for the live site.
 
-```bash
-npm run preview
-```
+| Name | What it does |
+|---|---|
+| `GEMINI_API_KEY` | Powers the chatbot. Read on the server only (`api/chat.ts`). Without it the bot answers offline from the profile. |
+| `VITE_EMAILJS_SERVICE_ID`, `VITE_EMAILJS_TEMPLATE_ID`, `VITE_EMAILJS_PUBLIC_KEY` | Optional. Without them the contact form opens the visitor's email app. |
 
----
+Do not give the Gemini key a `VITE_` name: that prefix is meant for values the browser can see.
 
-## 📁 Project Structure
+## Changing content
 
-```
-jayanth-kumar-future-tech-portfolio/
-├── components/              # React components
-│   ├── About.tsx           # About section
-│   ├── BackgroundMesh.tsx  # Animated background
-│   ├── ChatWidget.tsx      # AI chat interface
-│   ├── Contact.tsx         # Contact form & info
-│   ├── Education.tsx       # Education timeline
-│   ├── Footer.tsx          # Footer section
-│   ├── Hero.tsx            # Hero/landing section
-│   ├── Navbar.tsx          # Navigation bar
-│   ├── ProjectCard.tsx     # Project display card
-│   ├── ScrollReveal.tsx    # Animation wrapper
-│   ├── SelectedWorks.tsx   # Portfolio projects
-│   └── Skills.tsx          # Skills showcase
-├── services/               # API services
-│   └── geminiService.ts    # Gemini AI integration
-├── public/                 # Static assets
-├── App.tsx                 # Main application component
-├── index.tsx               # Application entry point
-├── types.ts                # TypeScript type definitions
-├── vite.config.ts          # Vite configuration
-├── tsconfig.json           # TypeScript configuration
-├── package.json            # Project dependencies
-└── .env.local              # Environment variables
-```
+All facts live in [data/profile.ts](data/profile.ts). The page and the chatbot both read it.
 
----
+## Layout
 
-## 🎯 Key Components
-
-### Hero Section
-The landing section with an attention-grabbing introduction and call-to-action buttons.
-
-### About Section
-Professional background, skills overview, and personal introduction.
-
-### Education Timeline
-Visual representation of academic journey and achievements.
-
-### Selected Works
-Portfolio showcase featuring project cards with descriptions, tech stacks, and links.
-
-### Skills Showcase
-Interactive display of technical skills organized by categories.
-
-### AI Chat Widget
-Floating chatbot powered by Google Gemini for interactive Q&A.
-
-### Contact Form
-Multi-channel contact options with integrated form submission.
-
----
-
-## 🔧 Configuration
-
-### Theme Customization
-
-The portfolio supports dark and light modes. Theme settings are managed via CSS variables defined in the root styles. You can customize colors, fonts, and other design tokens in the CSS files.
-
-### Gemini AI Configuration
-
-The AI chat functionality is configured in `services/geminiService.ts`. You can modify:
-- Model selection (currently using Gemini)
-- Temperature and response parameters
-- System prompts and personality
-- Rate limiting and error handling
-
----
-
-## 🌐 Deployment
-
-
-
-### Deploy to Netlify
-
-[![Deploy to Netlify](https://www.netlify.com/img/deploy/button.svg)](https://app.netlify.com/start)
-
-1. Push your code to GitHub
-2. Connect your repository to Netlify
-3. Set build command: `npm run build`
-4. Set publish directory: `dist`
-5. Add environment variable: `VITE_GEMINI_API_KEY`
-6. Deploy!
-
-
-
----
-
-## 📝 Customization Guide
-
-### Update Personal Information
-
-1. **Hero Section**: Edit `components/Hero.tsx` - Update name, tagline, and CTA buttons
-2. **About Section**: Edit `components/About.tsx` - Update bio and description
-3. **Education**: Edit `components/Education.tsx` - Add your educational background
-4. **Projects**: Edit `components/SelectedWorks.tsx` - Showcase your projects
-5. **Skills**: Edit `components/Skills.tsx` - List your technical skills
-6. **Contact Info**: Edit `components/Contact.tsx` - Update contact details
-
-### Update Styling
-
-- Global styles and CSS variables can be found in the component files
-- Theme colors are defined using CSS custom properties
-- Modify animation timings and effects in respective component files
-
----
-
-## 🤝 Contributing
-
-Contributions, issues, and feature requests are welcome! Feel free to check the [issues page](https://github.com/Jayanthkumar73/jayanth-kumar-future-tech-portfolio/issues).
-
----
-
-
----
-
-## 👤 Author
-
-**Jayanth Kumar**
-
-- Portfolio: [Your Portfolio URL](#)
-- GitHub: [@YOUR_USERNAME](https://github.com/Jayanthkumar73)
-- LinkedIn: [Your LinkedIn](https://www.linkedin.com/in/s-jayanth-kumar/)
-- Email: your.email@example.com
-
----
-
-## 🙏 Acknowledgments
-
-- Google Gemini AI for the intelligent chat functionality
-- React team for the amazing framework
-- Vite for the blazing fast build tool
-- The open-source community for inspiration and resources
-
----
-
-
-
-<div align="center">
-
-### ⭐ Star this repo if you find it helpful!
-
-**Made with ❤️ using React, TypeScript, and Vite**
-
-</div>
+- `components/` one component and stylesheet per section
+- `styles/base.css` colours, type and shared styles
+- `services/` chat client and the offline answerer
+- `api/chat.ts` Vercel function that talks to Gemini

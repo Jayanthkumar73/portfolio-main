@@ -1,205 +1,262 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import emailjs from '@emailjs/browser';
-import { ScrollReveal } from './ScrollReveal';
+import { person } from '../data/profile';
+import './contact.css';
 
-type Status = 'idle' | 'sending' | 'success' | 'error';
+type Status = 'idle' | 'sending' | 'sent' | 'handoff' | 'error';
+type Field = 'name' | 'email' | 'subject' | 'message';
 
 const SERVICE_ID = process.env.EMAILJS_SERVICE_ID || '';
 const TEMPLATE_ID = process.env.EMAILJS_TEMPLATE_ID || '';
 const PUBLIC_KEY = process.env.EMAILJS_PUBLIC_KEY || '';
 const emailjsReady = Boolean(SERVICE_ID && TEMPLATE_ID && PUBLIC_KEY);
 
+const empty = { name: '', email: '', subject: '', message: '' };
+const headline = 'Say hello';
+
+const indiaTime = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Kolkata', hour: 'numeric', minute: '2-digit' });
+const indiaDay = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Kolkata', weekday: 'long' });
+
+
+const profilePath = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
+
+const channels = [
+  { label: 'Phone', value: person.phone, href: `tel:${person.phone.replace(/\s/g, '')}`, external: false },
+  { label: 'LinkedIn', value: profilePath(person.linkedin), href: person.linkedin, external: true },
+  { label: 'GitHub', value: profilePath(person.github), href: person.github, external: true },
+  { label: 'Resume', value: 'View on Google Drive', href: person.resume, external: true },
+];
+
 export const Contact: React.FC = () => {
-  const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    subject: '',
-    message: '',
-  });
+  const [form, setForm] = useState(empty);
   const [status, setStatus] = useState<Status>('idle');
-  const [feedback, setFeedback] = useState('');
+  const [sentCopy, setSentCopy] = useState(empty);
+  const [active, setActive] = useState<Field | null>(null);
+  const [copied, setCopied] = useState<'yes' | 'failed' | null>(null);
+  const [onscreen, setOnscreen] = useState(false);
+  const [now, setNow] = useState(() => new Date());
+  const copyTimer = useRef(0);
+  const sectionRef = useRef<HTMLElement>(null);
+  const bodyRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(([entry]) => setOnscreen(entry.isIntersecting));
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!onscreen) return;
+    setNow(new Date());
+    const timer = window.setInterval(() => setNow(new Date()), 10000);
+    return () => window.clearInterval(timer);
+  }, [onscreen]);
+
+  useEffect(() => () => window.clearTimeout(copyTimer.current), []);
+
+  // Keep the newest lines of a long message visible in the preview.
+  useEffect(() => {
+    const el = bodyRef.current;
+    if (el) el.scrollTop = el.scrollHeight;
+  }, [form.message]);
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    const { name, value } = e.target;
+    setForm((prev) => ({ ...prev, [name]: value }));
+    if (status !== 'idle' && status !== 'sending') setStatus('idle');
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (status === 'sending') return;
 
-    // Graceful fallback if EmailJS keys aren't configured: open mail client.
+    // Without EmailJS keys, hand the message to the visitor's mail app.
     if (!emailjsReady) {
-      const mailto = `mailto:s.jayanthkumr12@gmail.com?subject=${encodeURIComponent(
-        formData.subject || `Portfolio message from ${formData.name}`
-      )}&body=${encodeURIComponent(`${formData.message}\n\n— ${formData.name} (${formData.email})`)}`;
-      window.location.href = mailto;
-      setStatus('success');
-      setFeedback("Opening your email app so you can send the message directly. 📨");
+      const subject = form.subject || `Portfolio message from ${form.name}`;
+      const body = `${form.message}\n\n${form.name} (${form.email})`;
+      window.location.href = `mailto:${person.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      setStatus('handoff');
       return;
     }
 
     setStatus('sending');
-    setFeedback('');
     try {
       await emailjs.send(
         SERVICE_ID,
         TEMPLATE_ID,
-        {
-          from_name: formData.name,
-          from_email: formData.email,
-          subject: formData.subject,
-          message: formData.message,
-        },
-        { publicKey: PUBLIC_KEY }
+        { from_name: form.name, from_email: form.email, subject: form.subject, message: form.message },
+        { publicKey: PUBLIC_KEY },
       );
-      setStatus('success');
-      setFeedback("Message transmitted! Jayanth will get back to you soon. 🚀");
-      setFormData({ name: '', email: '', subject: '', message: '' });
+      setSentCopy(form);
+      setStatus('sent');
+      setForm(empty);
     } catch (err) {
       console.error('EmailJS error:', err);
       setStatus('error');
-      setFeedback('Something went wrong. Please email s.jayanthkumr12@gmail.com directly.');
     }
   };
 
-  const handleChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
-  ) => {
-    setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }));
-    if (status === 'success' || status === 'error') {
-      setStatus('idle');
-      setFeedback('');
+  const submitOnShortcut = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+      e.preventDefault();
+      e.currentTarget.form?.requestSubmit();
     }
   };
+
+  const copyEmail = async () => {
+    window.clearTimeout(copyTimer.current);
+    try {
+      await navigator.clipboard.writeText(person.email);
+      setCopied('yes');
+    } catch {
+      setCopied('failed');
+    }
+    copyTimer.current = window.setTimeout(() => setCopied(null), 3000);
+  };
+
+  const feedback: Record<Status, string> = {
+    idle: '',
+    sending: 'Sending your message.',
+    sent: 'Message sent. I will reply to the email address you gave.',
+    handoff: `Your email app should open with the message filled in. It is not sent until you send it there. If nothing opens, write to ${person.email}.`,
+    error: `The message could not be sent. Please email ${person.email} directly.`,
+  };
+
+  const stateLabel: Record<Status, string> = {
+    idle: Object.values(form).some(Boolean) ? 'Draft, not sent' : 'Empty draft',
+    sending: 'Sending',
+    sent: 'Sent',
+    handoff: 'Waiting in your email app',
+    error: 'Not sent',
+  };
+
+  const shown = status === 'sent' ? sentCopy : form;
+
+  // One line of the live preview: the typed value or a placeholder, with a caret on the focused field.
+  const live = (field: Field, placeholder: string) => (
+    <>
+      {shown[field] || (active !== field && <span className="contact-blank">{placeholder}</span>)}
+      {active === field && status !== 'sent' && <span className="contact-caret" />}
+    </>
+  );
+
+  const fieldProps = (name: Field) => ({
+    name,
+    required: true,
+    value: form[name],
+    onChange: handleChange,
+    onFocus: () => setActive(name),
+    onBlur: () => setActive(null),
+  });
 
   return (
-    <section id="contact" className="py-24 px-6 relative z-10">
-      <div className="max-w-7xl mx-auto">
-        <ScrollReveal>
-          <div className="text-center mb-16">
-            <span className="text-neon-cyan font-orbitron text-sm tracking-[0.3em] uppercase">
-              Get in touch
+    <section
+      id="contact"
+      ref={sectionRef}
+      className="section contact-section"
+      data-onscreen={onscreen}
+      aria-labelledby="contact-title"
+    >
+      <div className="wrap">
+        <div className="contact-head">
+          <h2 id="contact-title" className="contact-title" aria-label={headline}>
+            {headline.split(' ').map((word, w) => (
+              <span key={word} className="contact-title-word" aria-hidden="true">
+                {word.split('').map((ch, i) => (
+                  <span key={i} style={{ '--i': w * 3 + i } as React.CSSProperties}>{ch}</span>
+                ))}
+              </span>
+            ))}
+          </h2>
+          <p className="contact-clock">
+            <span className="contact-clock-time">
+              <time dateTime={now.toISOString()}>{indiaTime.format(now)}</time>
             </span>
-            <h2 className="font-orbitron font-bold text-4xl md:text-6xl mt-3 mb-4 text-gray-900 dark:text-white">
-              LET'S <span className="text-gradient">CONNECT</span>
-            </h2>
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-green-500/10 border border-green-500/30 text-green-600 dark:text-green-400 text-sm font-bold tracking-wider uppercase">
-              <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
-              Available for new projects
+            <span>{indiaDay.format(now)} in {person.location}</span>
+          </p>
+        </div>
+
+        <div className="contact-console" data-status={status} data-started={Object.values(shown).some(Boolean)}>
+          <form className="contact-form" onSubmit={handleSubmit} aria-labelledby="contact-form-title">
+            <h3 id="contact-form-title" className="contact-wide">Write a message</h3>
+            <label className="contact-field">
+              <span>Your name</span>
+              <input autoComplete="name" {...fieldProps('name')} />
+            </label>
+            <label className="contact-field">
+              <span>Your email</span>
+              <input type="email" autoComplete="email" {...fieldProps('email')} />
+            </label>
+            <label className="contact-field contact-wide">
+              <span>Subject</span>
+              <input {...fieldProps('subject')} />
+            </label>
+            <label className="contact-field contact-wide">
+              <span>Message</span>
+              <textarea rows={6} onKeyDown={submitOnShortcut} {...fieldProps('message')} />
+            </label>
+            <div className="contact-actions contact-wide">
+              <button type="submit" className="btn btn-signal" disabled={status === 'sending'}>
+                {status === 'sending' ? 'Sending' : emailjsReady ? 'Send message' : 'Write in email app'}
+              </button>
+              <span className="contact-shortcut">Ctrl or ⌘ + Enter in the message box also works.</span>
+              <p className="contact-feedback" role="status">{feedback[status]}</p>
+            </div>
+          </form>
+
+          <div className="contact-preview" aria-hidden="true">
+            <div className="contact-sheet">
+              <p className="contact-state">{stateLabel[status]}</p>
+              <dl className="contact-meta">
+                <dt>To</dt>
+                <dd>{person.name}</dd>
+                <dt>From</dt>
+                <dd>
+                  {live('name', 'your name')}
+                  <span className="contact-from-email">{live('email', 'your email')}</span>
+                </dd>
+                <dt>Subject</dt>
+                <dd className="contact-subject">{live('subject', 'your subject')}</dd>
+              </dl>
+              <div ref={bodyRef} className="contact-body" tabIndex={-1}>{live('message', 'Your message appears here as you type.')}</div>
+              {status === 'sent' && <span className="contact-stamp">Sent</span>}
             </div>
           </div>
-        </ScrollReveal>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
-          {/* Contact Info */}
-          <ScrollReveal direction="right">
-            <div className="glass-card p-8 rounded-3xl space-y-8">
-              <div>
-                <h3 className="font-orbitron text-xl font-bold text-gray-900 dark:text-white mb-4">
-                  Contact Information
-                </h3>
-                <div className="space-y-4 font-outfit text-gray-700 dark:text-gray-300">
-                  <div className="flex items-start space-x-4">
-                    <div className="p-3 bg-gray-100 dark:bg-white/5 rounded-lg text-neon-cyan">
-                      <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" /></svg>
-                    </div>
-                    <div>
-                      <div className="text-xs text-gray-500 uppercase tracking-wider">Email</div>
-                      <a href="mailto:s.jayanthkumr12@gmail.com" className="hover:text-neon-cyan transition-colors break-all">s.jayanthkumr12@gmail.com</a>
-                    </div>
-                  </div>
-
-                  <div className="flex items-start space-x-4">
-                    <a href="tel:+917306028068" className="p-3 bg-gray-100 dark:bg-white/5 rounded-lg text-neon-cyan hover:bg-neon-cyan hover:text-white transition-colors">
-                      <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" /></svg>
-                    </a>
-                    <div>
-                      <div className="text-xs text-gray-500 uppercase tracking-wider">Phone</div>
-                      <a href="tel:+917306028068" className="hover:text-neon-cyan transition-colors">+91 7306028068</a>
-                    </div>
-                  </div>
-
-                  <div className="flex items-start space-x-4">
-                    <div className="p-3 bg-gray-100 dark:bg-white/5 rounded-lg text-neon-cyan">
-                      <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" /><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
-                    </div>
-                    <div>
-                      <div className="text-xs text-gray-500 uppercase tracking-wider">Location</div>
-                      <p>Bhimavaram, India</p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div>
-                <h3 className="font-orbitron text-xl font-bold text-gray-900 dark:text-white mb-4">
-                  Social Profiles
-                </h3>
-                <div className="flex flex-wrap gap-4">
-                  <a href="https://github.com/Jayanthkumar73" target="_blank" rel="noreferrer" className="p-3 bg-gray-100 dark:bg-white/5 rounded-full hover:bg-neon-cyan hover:text-black transition-all text-gray-700 dark:text-gray-300 hover:-translate-y-1">
-                    <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z" /></svg>
-                  </a>
-                  <a href="https://www.linkedin.com/in/s-jayanth-kumar/" target="_blank" rel="noreferrer" className="p-3 bg-gray-100 dark:bg-white/5 rounded-full hover:bg-neon-blue hover:text-black transition-all text-gray-700 dark:text-gray-300 hover:-translate-y-1">
-                    <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z" /></svg>
-                  </a>
-                </div>
-              </div>
-            </div>
-          </ScrollReveal>
-
-          {/* Form */}
-          <ScrollReveal direction="left" delay={150}>
-            <form onSubmit={handleSubmit} className="glass-card p-8 rounded-3xl space-y-6">
-              <h3 className="font-orbitron text-2xl font-bold text-gray-900 dark:text-white mb-2">
-                Send a Message
-              </h3>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div className="space-y-2">
-                  <label className="text-sm text-gray-600 dark:text-gray-400 font-outfit uppercase tracking-wider">Name</label>
-                  <input type="text" name="name" value={formData.name} onChange={handleChange} required className="w-full bg-white dark:bg-white/5 border border-gray-300 dark:border-white/10 rounded-xl px-4 py-3 text-gray-900 dark:text-white focus:outline-none focus:border-neon-cyan focus:ring-1 focus:ring-neon-cyan transition-all" />
-                </div>
-                <div className="space-y-2">
-                  <label className="text-sm text-gray-600 dark:text-gray-400 font-outfit uppercase tracking-wider">Email</label>
-                  <input type="email" name="email" value={formData.email} onChange={handleChange} required className="w-full bg-white dark:bg-white/5 border border-gray-300 dark:border-white/10 rounded-xl px-4 py-3 text-gray-900 dark:text-white focus:outline-none focus:border-neon-cyan focus:ring-1 focus:ring-neon-cyan transition-all" />
-                </div>
-              </div>
-
-              <div className="space-y-2">
-                <label className="text-sm text-gray-600 dark:text-gray-400 font-outfit uppercase tracking-wider">Subject</label>
-                <input type="text" name="subject" value={formData.subject} onChange={handleChange} required className="w-full bg-white dark:bg-white/5 border border-gray-300 dark:border-white/10 rounded-xl px-4 py-3 text-gray-900 dark:text-white focus:outline-none focus:border-neon-cyan focus:ring-1 focus:ring-neon-cyan transition-all" />
-              </div>
-
-              <div className="space-y-2">
-                <label className="text-sm text-gray-600 dark:text-gray-400 font-outfit uppercase tracking-wider">Message</label>
-                <textarea rows={4} name="message" value={formData.message} onChange={handleChange} required className="w-full bg-white dark:bg-white/5 border border-gray-300 dark:border-white/10 rounded-xl px-4 py-3 text-gray-900 dark:text-white focus:outline-none focus:border-neon-cyan focus:ring-1 focus:ring-neon-cyan transition-all resize-none"></textarea>
-              </div>
-
-              {feedback && (
-                <div
-                  className={`text-sm rounded-xl px-4 py-3 border ${
-                    status === 'error'
-                      ? 'bg-red-500/10 border-red-500/30 text-red-500 dark:text-red-400'
-                      : 'bg-green-500/10 border-green-500/30 text-green-600 dark:text-green-400'
-                  }`}
-                >
-                  {feedback}
-                </div>
-              )}
-
-              <button
-                type="submit"
-                disabled={status === 'sending'}
-                className="w-full py-4 bg-gradient-to-r from-cyan-500 to-blue-600 rounded-xl text-white font-bold tracking-widest uppercase hover:shadow-lg hover:shadow-cyan-500/30 transition-all transform hover:-translate-y-1 disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:translate-y-0 flex items-center justify-center gap-2"
-              >
-                {status === 'sending' ? (
-                  <>
-                    <svg className="w-5 h-5 animate-spin" fill="none" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path></svg>
-                    Transmitting…
-                  </>
-                ) : (
-                  'Send Message'
-                )}
-              </button>
-            </form>
-          </ScrollReveal>
+          <div className="contact-route" aria-hidden="true">
+            <span className="contact-node">You</span>
+            <span className="contact-link" />
+            <span className="contact-node">{emailjsReady ? 'EmailJS' : 'Your email app'}</span>
+            <span className="contact-link" />
+            <span className="contact-node">{person.name.split(' ')[0]}’s inbox</span>
+          </div>
         </div>
+
+        <ul className="contact-channels">
+          <li className="contact-channel contact-channel-email">
+            <a href={`mailto:${person.email}`}>
+              <span>Email</span>
+              <strong>{person.email}</strong>
+            </a>
+            <button type="button" className="btn" onClick={copyEmail}>
+              {copied === 'yes' ? 'Copied' : 'Copy email'}
+            </button>
+            <span className="contact-copy-status" role="status">
+              {copied === 'yes' && 'Email address copied.'}
+              {copied === 'failed' && 'Could not copy. Select the address and copy it yourself.'}
+            </span>
+          </li>
+          {channels.map((c) => (
+            <li key={c.label} className="contact-channel">
+              <a href={c.href} {...(c.external ? { target: '_blank', rel: 'noreferrer' } : {})}>
+                <span>{c.label}</span>
+                <strong>{c.value}</strong>
+              </a>
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   );

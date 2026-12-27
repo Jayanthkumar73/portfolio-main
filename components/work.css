@@ -1,0 +1,104 @@
+.work-filters { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 2rem; }
+.work-filter {
+  min-height: 2.75rem; padding: 0.4rem 1rem;
+  border: 1.5px solid var(--line); border-radius: 0.35rem;
+  background: transparent; cursor: pointer; font-weight: 600;
+  transition: background-color 0.2s, border-color 0.2s, color 0.2s;
+}
+.work-filter:hover { border-color: var(--paper); }
+.work-filter[aria-pressed='true'] { background: var(--paper); border-color: var(--paper); color: var(--ink); }
+
+.work-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(1.5rem, 4vw, 3.5rem); }
+
+/* Index */
+.work-index { container-type: inline-size; align-self: start; border-top: 1px solid var(--line); }
+.work-item { position: relative; border-bottom: 1px solid var(--line); }
+.work-item::after {
+  content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 3px;
+  background: var(--signal);
+  transform: scaleX(0); transform-origin: left;
+  transition: transform 0.55s var(--ease);
+}
+.work-on::after { transform: scaleX(1); }
+.work-pick {
+  display: block; width: 100%; padding: 1.15rem 0;
+  border: 0; background: transparent; text-align: left; cursor: pointer;
+}
+.work-title {
+  display: block;
+  font-family: var(--font-display); line-height: 1.1;
+  font-size: min(2.6rem, 5.5cqi);
+  font-weight: 500; font-stretch: 62%;
+  color: var(--mist); white-space: nowrap;
+  transition: font-stretch 0.55s var(--ease), font-weight 0.55s var(--ease), color 0.25s;
+}
+.work-pick:hover .work-title { color: var(--paper); }
+.work-on .work-title { font-stretch: 100%; font-weight: 850; color: var(--paper); }
+.work-kind { display: block; margin-top: 0.3rem; font-size: var(--step--1); color: var(--mist); }
+.work-on .work-kind { color: var(--ice); }
+
+/* Stage */
+.work-side { min-width: 0; }
+.work-stage {
+  --cut: 1.5rem;
+  position: relative; min-width: 0;
+  padding: 1px;
+  background: var(--line);
+  clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, var(--cut) 100%, 0 calc(100% - var(--cut)));
+}
+.work-side .work-stage { position: sticky; top: 5.5rem; }
+.work-stage-body {
+  position: relative;
+  padding: clamp(1rem, 2.5vw, 1.75rem);
+  background: var(--ink);
+  clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, var(--cut) 100%, 0 calc(100% - var(--cut)));
+  animation: work-wipe 0.6s var(--ease) both;
+}
+/* the beam that draws the new project in */
+.work-stage-body::after {
+  content: ''; position: absolute; left: 0; right: 0; top: 0; height: 2px;
+  background: var(--ice); box-shadow: 0 0 18px 3px var(--ice);
+  opacity: 0; pointer-events: none;
+  animation: work-beam 0.6s var(--ease);
+}
+@keyframes work-wipe {
+  from { clip-path: polygon(0 0, 100% 0, 100% 0, 100% 0, 0 0, 0 0); }
+  to { clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, var(--cut) 100%, 0 calc(100% - var(--cut))); }
+}
+@keyframes work-beam {
+  0% { top: 0; opacity: 1; }
+  85% { opacity: 1; }
+  100% { top: calc(100% - 2px); opacity: 0; }
+}
+
+.work-figure { margin: 0 0 1.25rem; }
+.work-canvas {
+  width: 100%; height: 17rem;
+  background: radial-gradient(circle, var(--line) 1px, transparent 1.5px) 0 0 / 1.25rem 1.25rem;
+  border-bottom: 1px solid var(--line);
+}
+.work-figure figcaption { margin-top: 0.4rem; font-size: 0.8rem; color: var(--mist); }
+
+.work-name { font-size: var(--step-2); font-weight: 800; font-stretch: 112%; margin-bottom: 0.6rem; }
+.work-blurb { font-size: var(--step-1); line-height: 1.4; margin-bottom: 1rem; }
+.work-details { display: grid; gap: 0.4rem; margin-bottom: 1rem; color: var(--mist); }
+.work-details li { position: relative; padding-left: 1.1rem; }
+.work-details li::before {
+  content: ''; position: absolute; left: 0; top: 0.65em; width: 0.45rem; height: 2px; background: var(--ice);
+}
+.work-stack { font-size: var(--step--1); }
+.work-links { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.25rem; }
+
+@media (max-width: 899px) {
+  .work-layout { display: block; }
+  .work-title { font-size: clamp(1.45rem, 7.5vw, 2.4rem); white-space: normal; font-stretch: 75%; }
+  .work-stage { --cut: 1rem; margin-bottom: 1.25rem; }
+  .work-canvas { height: 16rem; }
+  .work-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+
+/* Pointing at (or tabbing to) a project quietens the others. */
+@media (min-width: 900px) {
+  .work-pick { transition: opacity 0.25s var(--ease); }
+  .work-index:has(.work-pick:hover, .work-pick:focus-visible) .work-pick:not(:hover, :focus-visible) { opacity: 0.35; }
+}

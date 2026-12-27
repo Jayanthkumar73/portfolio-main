@@ -1,0 +1,10 @@
+.footer-bar {
+  margin-top: var(--section-gap);
+  border-top: 1px solid var(--line);
+  /* extra bottom room so the floating chat button does not cover the link */
+  padding-block: 1.25rem 5.5rem;
+  font-size: var(--step--1);
+  color: var(--mist);
+}
+.footer-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem 2rem; }
+.footer-row a { display: inline-flex; align-items: center; min-height: 2.75rem; }
